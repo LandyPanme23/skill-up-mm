@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillUp Myanmar | Learning Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #6366f1; /* Indigo Blue */
+            --accent-glow: rgba(99, 102, 241, 0.5);
+            --dark-bg: #0b0f1a;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-main: #ffffff;
+            --text-sub: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(139, 92, 246, 0.1) 0%, transparent 40%);
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Navigation */
+        nav {
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--glass-border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 60px 20px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            letter-spacing: -1px;
+        }
+
+        .hero p {
+            color: var(--text-sub);
+            max-width: 500px;
+            margin: 0 auto 30px;
+        }
+
+        /* Course Grid */
+        .container {
+            padding: 0 20px 60px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        /* Premium Card Style */
+        .card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 20px;
+            transition: transform 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .card:active {
+            transform: scale(0.98);
+        }
+
+        .category {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--accent);
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 10px;
+        }
+
+        .instructor-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--glass-border);
+        }
+
+        .instructor-name {
+            color: var(--text-sub);
+            font-size: 0.9rem;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--glass-border);
+            padding-top: 15px;
+        }
+
+        .price-tag {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .buy-btn {
+            background: var(--accent);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 4px 15px var(--accent-glow);
+        }
+
+        /* Floating Action Button for Instructors */
+        .float-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 20px;
+            background: white;
+            color: black;
+            padding: 15px 25px;
+            border-radius: 50px;
+            font-weight: 700;
+            text-decoration: none;
+            box-shadow: 0 10px 30px rgba(255,255,255,0.2);
+            z-index: 99;
+        }
+    </style>
+</head>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+  const firebaseConfig = {
+    databaseURL: "https://skill-up-mm-default-rtdb.firebaseio.com/",
+    // ဒီမှာလည်း မင်းရဲ့ တခြား config တွေ ထည့်ပါ
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  const courseList = document.querySelector('.container'); // ရှေ့က card တွေရှိတဲ့ နေရာ
+
+  const courseRef = ref(db, 'courses');
+  onValue(courseRef, (snapshot) => {
+    const data = snapshot.val();
+    if (data) {
+      // အရင်ရှိနေတဲ့ Card အဟောင်းတွေကို ရှင်းထုတ်မယ် (Hero ကလွဲလို့)
+      const hero = document.querySelector('.hero').outerHTML;
+      courseList.innerHTML = hero + '<div class="grid" id="courseGrid"></div>';
+      const grid = document.getElementById('courseGrid');
+
+      Object.values(data).forEach(course => {
+        const cardHTML = `
+          <div class="card">
+            <span class="category">Course</span>
+            <h3>${course.courseName}</h3>
+            <div class="card-footer">
+              <div class="price-tag">${course.price} Ks</div>
+              <a href="${course.videoLink}" class="buy-btn" target="_blank">တက်ရောက်မည်</a>
+            </div>
+          </div>
+        `;
+        grid.innerHTML += cardHTML;
+      });
+    }
+  });
+</script>
+<body>
+
+    <nav>
+        <div class="logo">SkillUp.mm</div>
+        <div style="font-size: 0.8rem; color: var(--text-sub);">Login</div>
+    </nav>
+
+    <div class="hero">
+        <h1>တက်လှမ်းဖို့ <br>အခုပဲ စတင်စို့</h1>
+        <p>မြန်မာနိုင်ငံမှ ကျွမ်းကျင်ဆရာများထံတွင် အသင့်တော်ဆုံး ဈေးနှုန်းများဖြင့် လေ့လာလိုက်ပါ။</p>
+    </div>
+
+    <div class="container">
+        <div class="grid">
+            <div class="card">
+                <span class="category">Coding</span>
+                <h3>Python for Beginners</h3>
+                <div class="instructor-info">
+                    <div class="avatar"></div>
+                    <span class="instructor-name">U Myo Win</span>
+                </div>
+                <div class="card-footer">
+                    <div class="price-tag">၅,၀၀၀ Ks</div>
+                    <a href="#" class="buy-btn">ဝယ်ယူမည်</a>
+                </div>
+            </div>
+
+            <div class="card">
+                <span class="category">Business</span>
+                <h3>Professional Marketing</h3>
+                <div class="instructor-info">
+                    <div class="avatar"></div>
+                    <span class="instructor-name">Daw Sandar</span>
+                </div>
+                <div class="card-footer">
+                    <div class="price-tag">၅,၀၀၀ Ks</div>
+                    <a href="#" class="buy-btn">ဝယ်ယူမည်</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <a href="#" class="float-btn">သင်တန်းဖွင့်မည် +</a>
+
+</body>
+</html>

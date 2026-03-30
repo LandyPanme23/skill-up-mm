@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>သင်တန်းဖွင့်ရန် | SkillUp.mm</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #6366f1;
+            --dark-bg: #0b0f1a;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-main: #ffffff;
+            --text-sub: #94a3b8;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .form-container {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(15px);
+            padding: 30px;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        h2 {
+            margin-bottom: 25px;
+            font-size: 1.5rem;
+            text-align: center;
+            background: linear-gradient(to right, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.9rem;
+            color: var(--text-sub);
+            margin-bottom: 8px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--accent);
+            background: rgba(255, 255, 255, 0.07);
+        }
+
+        .price-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--accent);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 10px;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .submit-btn:active {
+            transform: scale(0.98);
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: var(--text-sub);
+            text-decoration: none;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="form-container">
+        <h2>သင်တန်းအသစ်ဖွင့်လှစ်ရန်</h2>
+        
+        <form id="courseForm">
+            <div class="input-group">
+                <label>ဆရာအမည် / လုပ်ငန်းအမည်</label>
+                <input type="text" placeholder="ဥပမာ - ဦးကျော်ကြီး" required>
+            </div>
+
+            <div class="input-group">
+                <label>သင်တန်းခေါင်းစဉ်</label>
+                <input type="text" placeholder="ဥပမာ - အခြေခံ Graphic Design" required>
+            </div>
+
+            <div class="input-group">
+                <label>သင်တန်းအမျိုးအစား (Category)</label>
+                <select>
+                    <option>Programming</option>
+                    <option>Design</option>
+                    <option>Business</option>
+                    <option>Language</option>
+                </select>
+            </div>
+
+            <div class="price-row">
+                <div class="input-group">
+                    <label>သင်တန်းကြေး (Ks)</label>
+                    <input type="number" placeholder="၅၀၀၀" required>
+                </div>
+                <div class="input-group">
+                    <label>အခမဲ့ (Free)?</label>
+                    <select>
+                        <option value="no">မဟုတ်ပါ</option>
+                        <option value="yes">ဟုတ်ကဲ့ (Free)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>ဗီဒီယိုများ (TG Link သို့မဟုတ် Folder Link)</label>
+                <input type="url" placeholder="https://t.me/your_course_link" required>
+            </div>
+
+            <div class="input-group">
+                <label>သင်တန်းအကြောင်းအကျဉ်း (Description)</label>
+                <textarea rows="4" placeholder="ဒီသင်တန်းမှာ ဘာတွေသင်ပေးမလဲ..."></textarea>
+            </div>
+
+            <button type="submit" class="submit-btn">သင်တန်းတင်မည်</button>
+        </form>
+
+        <a href="index.html" class="back-link">← ပင်မစာမျက်နှာသို့ ပြန်သွားရန်</a>
+    </div>
+
+    <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import { getDatabase, ref, push, set } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+  const firebaseConfig = {
+    databaseURL: "https://skill-up-mm-default-rtdb.firebaseio.com/",
+    // မှတ်ချက် - မင်းရဲ့ Firebase Console ထဲက ကျန်တဲ့ apiKey တို့ projectId တို့ကိုလည်း ဒီမှာ ဖြည့်ပေးဖို့ လိုပါတယ်
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  const form = document.querySelector('form');
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = e.target.querySelector('button');
+    btn.innerText = "တင်နေသည်...";
+    btn.disabled = true;
+
+    const courseData = {
+      courseName: form[0].value,
+      price: form[1].value,
+      videoLink: form[2].value,
+      timestamp: Date.now()
+    };
+
+    const courseRef = ref(db, 'courses');
+    const newCourseRef = push(courseRef);
+
+    try {
+      await set(newCourseRef, courseData);
+      alert("သင်တန်း တင်ပြီးပါပြီ။");
+      window.location.href = "index.html";
+    } catch (error) {
+      alert("Error: " + error.message);
+      btn.innerText = "တင်သွင်းမည်";
+      btn.disabled = false;
+    }
+  };
+</script>pt>
+        
+        
+    </script>
+
+</body>
+</html>
